@@ -46,6 +46,9 @@ async def analyze_file(file: UploadFile = File(...), db: AsyncSession = Depends(
 
     content = await _read_upload_with_limit(file)
 
+    # The uploads directory is gitignored, so it does not exist on a fresh
+    # checkout; create it on demand instead of failing every upload with a 500.
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
     safe_name = f"{uuid.uuid4().hex}{ext}"
     file_path = os.path.join(UPLOAD_DIR, safe_name)
     with open(file_path, "wb") as f:
